@@ -261,26 +261,29 @@ class _PersonalInfoPageState extends ConsumerState<PersonalInfoPage> with _Savin
   late final Map<String, dynamic>? _user = ref.read(sessionProvider).user;
   late final _name = TextEditingController(text: '${_user?['name'] ?? ''}');
   late final _email = TextEditingController(text: '${_user?['email'] ?? ''}');
+  final _password = TextEditingController();
 
   @override
   void dispose() {
     _name.dispose();
     _email.dispose();
+    _password.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final changed = _name.text.trim() != '${_user?['name'] ?? ''}' || _email.text.trim() != '${_user?['email'] ?? ''}';
+    final newEmail = _email.text.trim() != '${_user?['email'] ?? ''}';
+    final changed = _name.text.trim() != '${_user?['name'] ?? ''}' || newEmail;
     return _AccountPage(
       title: l.personalInfo,
       note: l.personalInfoNote,
       error: error,
       button: GradientButton(
-        onPressed: busy || !changed || _name.text.trim().isEmpty || _email.text.trim().isEmpty
+        onPressed: busy || !changed || _name.text.trim().isEmpty || _email.text.trim().isEmpty || (newEmail && _password.text.isEmpty)
             ? null
-            : () => save(() => ref.read(sessionProvider.notifier).updateProfile(_name.text.trim(), _email.text.trim()), l.saved),
+            : () => save(() => ref.read(sessionProvider.notifier).updateProfile(_name.text.trim(), _email.text.trim(), currentPassword: newEmail ? _password.text : null), l.saved),
         child: _buttonLabel(busy, l.saveChanges),
       ),
       children: [
@@ -293,6 +296,8 @@ class _PersonalInfoPageState extends ConsumerState<PersonalInfoPage> with _Savin
           autofill: const [AutofillHints.email],
           onChanged: (_) => setState(() {}),
         ),
+        if (newEmail)
+          _Field(controller: _password, label: '${l.currentPassword} *', error: fe('current_password'), obscure: true, autofill: const [AutofillHints.password], onChanged: (_) => setState(() {})),
       ],
     );
   }

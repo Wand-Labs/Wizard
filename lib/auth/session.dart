@@ -332,9 +332,10 @@ class SessionController extends Notifier<SessionState> {
     state = SessionState(info: state.info, user: {...user, ...changed}, access: state.access, sessionValues: state.sessionValues);
   }
 
-  /// PUT /user {name, email}; field errors come back on the thrown [ApiError].
-  Future<void> updateProfile(String name, String email) async {
-    final u = await _client.put<dynamic>('/user', {'name': name, 'email': email});
+  /// PUT /user {name, email, current_password}, the password only for a new email; field errors come
+  /// back on the thrown [ApiError].
+  Future<void> updateProfile(String name, String email, {String? currentPassword}) async {
+    final u = await _client.put<dynamic>('/user', {'name': name, 'email': email, 'current_password': ?currentPassword});
     _mergeUser(Map<String, dynamic>.from(u as Map));
   }
 
